@@ -90,6 +90,71 @@ def display_books():
         )
 
 
+def borrow_book():
+    """Prompt for a book title, decrement available copies if possible, and save."""
+    title = input("Enter book title: ").strip()
+    target = title.lower()
+    matched_book = next(
+        (
+            book
+            for book in books
+            if target
+            and isinstance(book.get("title"), str)
+            and book["title"].strip().lower() == target
+        ),
+        None,
+    )
+
+    if matched_book is None:
+        print("Book not found")
+        return
+
+    available = matched_book.get("available", 0)
+    if available <= 0:
+        print("No copies available")
+        return
+
+    matched_book["available"] = available - 1
+    save_books()
+    print(
+        f"Book '{matched_book['title']}' borrowed successfully. "
+        f"Available copies: {matched_book['available']}."
+    )
+
+
+def return_book():
+    """Prompt for a book title, increment available copies if possible, and save."""
+    title = input("Enter book title: ").strip()
+    target = title.lower()
+    matched_book = next(
+        (
+            book
+            for book in books
+            if target
+            and isinstance(book.get("title"), str)
+            and book["title"].strip().lower() == target
+        ),
+        None,
+    )
+
+    if matched_book is None:
+        print("Book not found")
+        return
+
+    available = matched_book.get("available", 0)
+    copies = matched_book.get("copies", 0)
+    if available >= copies:
+        print("All copies are already in the library")
+        return
+
+    matched_book["available"] = available + 1
+    save_books()
+    print(
+        f"Book '{matched_book['title']}' returned successfully. "
+        f"Available copies: {matched_book['available']}."
+    )
+
+
 def main():
     """Run the main CLI menu loop for the library management system."""
     load_books()
