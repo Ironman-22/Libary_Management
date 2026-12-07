@@ -37,6 +37,59 @@ def save_books():
         print(f"Error: Could not save {BOOKS_FILE} ({exc}).")
 
 
+def add_book():
+    """Prompt for book details, add the book to the global list, and save."""
+    book = {}
+    for key, prompt_label, error_label in (
+        ("title", "title", "Title"),
+        ("author", "author", "Author"),
+        ("subject", "subject", "Subject"),
+        ("isbn", "ISBN", "ISBN"),
+    ):
+        value = input(f"Enter {prompt_label}: ").strip()
+        if not value:
+            print(f"{error_label} cannot be empty.")
+            return
+        book[key] = value
+
+    for key, label in (("year", "Year"), ("copies", "Copies")):
+        try:
+            value = int(input(f"Enter {label.lower()}: ").strip())
+        except ValueError:
+            print(f"{label} must be a valid integer.")
+            return
+        if value <= 0:
+            print(f"{label} must be a positive integer.")
+            return
+        book[key] = value
+
+    book["available"] = book["copies"]
+    books.append(book)
+    save_books()
+    print(f"Book '{book['title']}' by {book['author']} added.")
+
+
+def display_books():
+    """Print all books with available/total copies, or 'No books found'."""
+    if not books:
+        print("No books found")
+        return
+
+    print("\n--- Library Books ---")
+    for index, book in enumerate(books, start=1):
+        title = book.get("title", "Unknown")
+        author = book.get("author", "Unknown")
+        subject = book.get("subject", "Unknown")
+        isbn = book.get("isbn", "N/A")
+        year = book.get("year", "N/A")
+        available = book.get("available", 0)
+        copies = book.get("copies", 0)
+        print(
+            f"{index}. {title} by {author} | Subject: {subject} | "
+            f"ISBN: {isbn} | Year: {year} | Available: {available}/{copies} copies"
+        )
+
+
 def main():
     """Run the main CLI menu loop for the library management system."""
     load_books()
@@ -57,47 +110,10 @@ def main():
             choice = input("Enter your choice: ").strip()
 
             if choice == "1":
-                title = input("Enter book title: ").strip()
-                author = input("Enter author name: ").strip()
-
-                if not title or not author:
-                    print("Title and author cannot be empty.")
-                    continue
-
-                next_id = max(
-                    (
-                        book["id"]
-                        for book in books
-                        if type(book.get("id")) is int
-                    ),
-                    default=0,
-                ) + 1
-                books.append(
-                    {
-                        "id": next_id,
-                        "title": title,
-                        "author": author,
-                        "available": True,
-                    }
-                )
-                save_books()
-                print(f"Book '{title}' by {author} added (ID: {next_id}).")
+                add_book()
 
             elif choice == "2":
-                if not books:
-                    print("No books in the library.")
-                    continue
-
-                print("\n--- Library Books ---")
-                for book in books:
-                    book_id = book.get("id", "-")
-                    title = book.get("title", "Unknown")
-                    author = book.get("author", "Unknown")
-                    status = "Available" if book.get("available", True) else "Borrowed"
-                    print(
-                        f"ID: {book_id} | Title: {title} | "
-                        f"Author: {author} | Status: {status}"
-                    )
+                display_books()
 
             # elif choice == "3":  # Search
             # elif choice == "4":  # Availability
