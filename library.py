@@ -146,6 +146,39 @@ def search_books():
         print(line)
 
 
+def check_availability():
+    """Prompt for a book title and print its availability or issued status."""
+    title_query = input("Enter book title: ").strip().lower()
+    if not title_query:
+        print("Title cannot be empty.")
+        return
+
+    found = False
+    for book in books:
+        raw_title = book.get("title")
+        if raw_title is None:
+            continue
+        book_title = str(raw_title)
+        if book_title.strip().lower() == title_query:
+            found = True
+            raw_available = book.get("available")
+            raw_copies = book.get("copies")
+            available = 0 if raw_available is None else raw_available
+            copies = 0 if raw_copies is None else raw_copies
+            if available > 0:
+                print(
+                    f"{book_title} - Available: {available}/{copies} copies"
+                )
+            else:
+                print(
+                    f"{book_title} is currently issued "
+                    f"({available}/{copies} copies left)."
+                )
+
+    if not found:
+        print("Book not found")
+
+
 def main():
     """Run the main CLI menu loop for the library management system."""
     load_books()
@@ -156,7 +189,7 @@ def main():
             print("1. Add book")
             print("2. Display books")
             print("3. Search books")
-            # 4. Availability
+            print("4. Check availability")
             # 5. Borrow
             # 6. Return
             # 7. Sort
@@ -174,7 +207,9 @@ def main():
             elif choice == "3":
                 search_books()
 
-            # elif choice == "4":  # Availability
+            elif choice == "4":
+                check_availability()
+
             # elif choice == "5":  # Borrow
             # elif choice == "6":  # Return
             # elif choice == "7":  # Sort
