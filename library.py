@@ -90,6 +90,122 @@ def display_books():
         )
 
 
+def sort_books():
+    """Prompt for a sort option and print books in the chosen order."""
+    if not books:
+        print("No books found")
+        return
+
+    print("\nSort books by:")
+    print("1. Newest first")
+    print("2. Title (A-Z)")
+    print("3. Author (A-Z)")
+    choice = input("Enter your choice: ").strip()
+
+    if choice == "1":
+        keyed = []
+        for index, book in enumerate(books):
+            ts = None
+            for ts_field in ("timestamp", "created_at", "added_at"):
+                candidate = book.get(ts_field)
+                if candidate is not None and candidate != "":
+                    ts = candidate
+                    break
+
+            if ts is not None:
+                if isinstance(ts, (int, float)) and not isinstance(ts, bool):
+                    ts_key = (1, 2, ts)
+                else:
+                    ts_key = (1, 1, str(ts))
+            else:
+                ts_key = (0, 0, "")
+
+            book_id = book.get("id")
+            if book_id is not None and book_id != "":
+                if isinstance(book_id, (int, float)) and not isinstance(book_id, bool):
+                    id_key = (1, 2, book_id)
+                elif isinstance(book_id, str):
+                    stripped_id = book_id.strip()
+                    if stripped_id.isdigit() or (
+                        stripped_id.startswith("-") and stripped_id[1:].isdigit()
+                    ):
+                        id_key = (1, 2, int(stripped_id))
+                    else:
+                        id_key = (1, 1, stripped_id)
+                else:
+                    id_key = (1, 1, str(book_id))
+            else:
+                id_key = (0, 0, "")
+
+            keyed.append((ts_key, id_key, index, book))
+
+        keyed.sort(key=lambda item: (item[0], item[1], item[2]), reverse=True)
+        sorted_books = [item[3] for item in keyed]
+    elif choice == "2":
+        sorted_books = sorted(
+            books,
+            key=lambda book: (
+                ("" if book.get("title") is None else str(book.get("title"))).lower(),
+                "" if book.get("title") is None else str(book.get("title")),
+            ),
+        )
+    elif choice == "3":
+        sorted_books = sorted(
+            books,
+            key=lambda book: (
+                ("" if book.get("author") is None else str(book.get("author"))).lower(),
+                "" if book.get("author") is None else str(book.get("author")),
+                ("" if book.get("title") is None else str(book.get("title"))).lower(),
+            ),
+        )
+    else:
+        print("Invalid choice.")
+        return
+
+    print("\n--- Sorted Library Books ---")
+    for index, book in enumerate(sorted_books, start=1):
+        title = book.get("title", "Unknown")
+        author = book.get("author", "Unknown")
+        subject = book.get("subject", "Unknown")
+        isbn = book.get("isbn", "N/A")
+        year = book.get("year", "N/A")
+        available = book.get("available", 0)
+        copies = book.get("copies", 0)
+        print(
+            f"{index}. {title} by {author} | Subject: {subject} | "
+            f"ISBN: {isbn} | Year: {year} | Available: {available}/{copies} copies"
+        )
+
+
+def delete_book():
+    """Prompt for a book title, confirm deletion, remove it, and save."""
+    title_query = input("Enter book title to delete: ").strip()
+    if not title_query:
+        print("Book not found")
+        return
+
+    target = title_query.lower()
+    match_index = None
+    for index, book in enumerate(books):
+        book_title = book.get("title")
+        if book_title is not None and str(book_title).strip().lower() == target:
+            match_index = index
+            break
+
+    if match_index is None:
+        print("Book not found")
+        return
+
+    matched_title = books[match_index].get("title", title_query)
+    confirm = input(
+        f"Are you sure you want to delete '{matched_title}'? (y/n): "
+    ).strip().lower()
+    if confirm in ("y", "yes"):
+        books.pop(match_index)
+        save_books()
+        print(f"Book '{matched_title}' deleted successfully.")
+    else:
+        print("Deletion cancelled.")
 def borrow_book():
     """Prompt for a book title, decrement available copies if possible, and save."""
     title = input("Enter book title: ").strip()
@@ -259,8 +375,8 @@ def main():
             print("4. Check availability")
             # 5. Borrow
             # 6. Return
-            # 7. Sort
-            # 8. Delete
+            print("7. Sort books")
+            print("8. Delete book")
             print("0. Exit")
 
             choice = input("Enter your choice: ").strip()
@@ -287,8 +403,11 @@ def main():
 
             # elif choice == "5":  # Borrow
             # elif choice == "6":  # Return
-            # elif choice == "7":  # Sort
-            # elif choice == "8":  # Delete
+            elif choice == "7":
+                sort_books()
+
+            elif choice == "8":
+                delete_book()
 
             elif choice == "0":
                 save_books()
