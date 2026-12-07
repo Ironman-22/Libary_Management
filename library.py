@@ -166,8 +166,8 @@ def main():
             print("2. Display books")
             # 3. Search
             # 4. Availability
-            # 5. Borrow
-            # 6. Return
+            print("5. Borrow book")
+            print("6. Return book")
             # 7. Sort
             # 8. Delete
             print("0. Exit")
@@ -182,8 +182,12 @@ def main():
 
             # elif choice == "3":  # Search
             # elif choice == "4":  # Availability
-            # elif choice == "5":  # Borrow
-            # elif choice == "6":  # Return
+            elif choice == "5":
+                borrow_book()
+
+            elif choice == "6":
+                return_book()
+
             # elif choice == "7":  # Sort
             # elif choice == "8":  # Delete
 
