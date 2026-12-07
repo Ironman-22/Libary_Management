@@ -155,7 +155,7 @@ def main():
             print("\n=== Library Book Management System ===")
             print("1. Add book")
             print("2. Display books")
-            # 3. Search
+            print("3. Search books")
             # 4. Availability
             # 5. Borrow
             # 6. Return
@@ -171,7 +171,9 @@ def main():
             elif choice == "2":
                 display_books()
 
-            # elif choice == "3":  # Search
+            elif choice == "3":
+                search_books()
+
             # elif choice == "4":  # Availability
             # elif choice == "5":  # Borrow
             # elif choice == "6":  # Return
