@@ -221,8 +221,8 @@ def main():
             # 4. Availability
             # 5. Borrow
             # 6. Return
-            # 7. Sort
-            # 8. Delete
+            print("7. Sort books")
+            print("8. Delete book")
             print("0. Exit")
 
             choice = input("Enter your choice: ").strip()
@@ -237,8 +237,11 @@ def main():
             # elif choice == "4":  # Availability
             # elif choice == "5":  # Borrow
             # elif choice == "6":  # Return
-            # elif choice == "7":  # Sort
-            # elif choice == "8":  # Delete
+            elif choice == "7":
+                sort_books()
+
+            elif choice == "8":
+                delete_book()
 
             elif choice == "0":
                 save_books()
