@@ -90,6 +90,62 @@ def display_books():
         )
 
 
+def search_books():
+    """Prompt for a search term and print books matching title, author, or ISBN."""
+    term = input("Enter search term (title, author, or ISBN): ").strip().lower()
+    if not term:
+        print("Search term cannot be empty.")
+        return
+
+    matches = []
+    for index, book in enumerate(books, start=1):
+        raw_title = book.get("title")
+        raw_author = book.get("author")
+        raw_isbn = book.get("isbn")
+
+        title_text = "" if raw_title is None else str(raw_title)
+        author_text = "" if raw_author is None else str(raw_author)
+        isbn_text = "" if raw_isbn is None else str(raw_isbn)
+
+        if (
+            term in title_text.lower()
+            or term in author_text.lower()
+            or term in isbn_text.lower()
+        ):
+            raw_id = book.get("id")
+            book_id = index if raw_id is None else raw_id
+            title = title_text if title_text else "Unknown"
+            author = author_text if author_text else "Unknown"
+
+            raw_available = book.get("available")
+            available = 0 if raw_available is None else raw_available
+            copies = book.get("copies")
+            if copies is not None:
+                availability_text = f"Available: {available}/{copies} copies"
+            elif isinstance(available, bool):
+                availability_text = (
+                    "Availability: Available"
+                    if available
+                    else "Availability: Unavailable"
+                )
+            elif isinstance(available, int):
+                availability_text = f"Available: {available} copies"
+            else:
+                availability_text = f"Availability: {available}"
+
+            matches.append(
+                f"ID: {book_id} | {title} by {author} | {availability_text}"
+            )
+
+    if not matches:
+        print("No books found")
+        return
+
+    print("\n--- Search Results ---")
+    for line in matches:
+        print(line)
+
+
 def main():
     """Run the main CLI menu loop for the library management system."""
     load_books()
@@ -99,7 +155,7 @@ def main():
             print("\n=== Library Book Management System ===")
             print("1. Add book")
             print("2. Display books")
-            # 3. Search
+            print("3. Search books")
             # 4. Availability
             # 5. Borrow
             # 6. Return
@@ -115,7 +171,9 @@ def main():
             elif choice == "2":
                 display_books()
 
-            # elif choice == "3":  # Search
+            elif choice == "3":
+                search_books()
+
             # elif choice == "4":  # Availability
             # elif choice == "5":  # Borrow
             # elif choice == "6":  # Return
