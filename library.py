@@ -90,6 +90,69 @@ def display_books():
         )
 
 
+def borrow_book():
+    """Prompt for a book title, decrement available copies if possible, and save."""
+    title = input("Enter book title: ").strip()
+    target = title.lower()
+    matched_book = next(
+        (
+            book
+            for book in books
+            if target
+            and isinstance(book.get("title"), str)
+            and book["title"].strip().lower() == target
+        ),
+        None,
+    )
+
+    if matched_book is None:
+        print("Book not found")
+        return
+
+    available = matched_book.get("available", 0)
+    if available <= 0:
+        print("No copies available")
+        return
+
+    matched_book["available"] = available - 1
+    save_books()
+    print(
+        f"Book '{matched_book['title']}' borrowed successfully. "
+        f"Available copies: {matched_book['available']}."
+    )
+
+
+def return_book():
+    """Prompt for a book title, increment available copies if possible, and save."""
+    title = input("Enter book title: ").strip()
+    target = title.lower()
+    matched_book = next(
+        (
+            book
+            for book in books
+            if target
+            and isinstance(book.get("title"), str)
+            and book["title"].strip().lower() == target
+        ),
+        None,
+    )
+
+    if matched_book is None:
+        print("Book not found")
+        return
+
+    available = matched_book.get("available", 0)
+    copies = matched_book.get("copies", 0)
+    if available >= copies:
+        print("All copies are already in the library")
+        return
+
+    matched_book["available"] = available + 1
+    save_books()
+    print(
+        f"Book '{matched_book['title']}' returned successfully. "
+        f"Available copies: {matched_book['available']}."
+    )
 def search_books():
     """Prompt for a search term and print books matching title, author, or ISBN."""
     term = input("Enter search term (title, author, or ISBN): ").strip().lower()
@@ -188,6 +251,10 @@ def main():
             print("\n=== Library Book Management System ===")
             print("1. Add book")
             print("2. Display books")
+            # 3. Search
+            # 4. Availability
+            print("5. Borrow book")
+            print("6. Return book")
             print("3. Search books")
             print("4. Check availability")
             # 5. Borrow
@@ -203,6 +270,14 @@ def main():
 
             elif choice == "2":
                 display_books()
+
+            # elif choice == "3":  # Search
+            # elif choice == "4":  # Availability
+            elif choice == "5":
+                borrow_book()
+
+            elif choice == "6":
+                return_book()
 
             elif choice == "3":
                 search_books()
