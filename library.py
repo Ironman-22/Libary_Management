@@ -153,6 +153,93 @@ def return_book():
         f"Book '{matched_book['title']}' returned successfully. "
         f"Available copies: {matched_book['available']}."
     )
+def search_books():
+    """Prompt for a search term and print books matching title, author, or ISBN."""
+    term = input("Enter search term (title, author, or ISBN): ").strip().lower()
+    if not term:
+        print("Search term cannot be empty.")
+        return
+
+    matches = []
+    for index, book in enumerate(books, start=1):
+        raw_title = book.get("title")
+        raw_author = book.get("author")
+        raw_isbn = book.get("isbn")
+
+        title_text = "" if raw_title is None else str(raw_title)
+        author_text = "" if raw_author is None else str(raw_author)
+        isbn_text = "" if raw_isbn is None else str(raw_isbn)
+
+        if (
+            term in title_text.lower()
+            or term in author_text.lower()
+            or term in isbn_text.lower()
+        ):
+            raw_id = book.get("id")
+            book_id = index if raw_id is None else raw_id
+            title = title_text if title_text else "Unknown"
+            author = author_text if author_text else "Unknown"
+
+            raw_available = book.get("available")
+            available = 0 if raw_available is None else raw_available
+            copies = book.get("copies")
+            if copies is not None:
+                availability_text = f"Available: {available}/{copies} copies"
+            elif isinstance(available, bool):
+                availability_text = (
+                    "Availability: Available"
+                    if available
+                    else "Availability: Unavailable"
+                )
+            elif isinstance(available, int):
+                availability_text = f"Available: {available} copies"
+            else:
+                availability_text = f"Availability: {available}"
+
+            matches.append(
+                f"ID: {book_id} | {title} by {author} | {availability_text}"
+            )
+
+    if not matches:
+        print("No books found")
+        return
+
+    print("\n--- Search Results ---")
+    for line in matches:
+        print(line)
+
+
+def check_availability():
+    """Prompt for a book title and print its availability or issued status."""
+    title_query = input("Enter book title: ").strip().lower()
+    if not title_query:
+        print("Title cannot be empty.")
+        return
+
+    found = False
+    for book in books:
+        raw_title = book.get("title")
+        if raw_title is None:
+            continue
+        book_title = str(raw_title)
+        if book_title.strip().lower() == title_query:
+            found = True
+            raw_available = book.get("available")
+            raw_copies = book.get("copies")
+            available = 0 if raw_available is None else raw_available
+            copies = 0 if raw_copies is None else raw_copies
+            if available > 0:
+                print(
+                    f"{book_title} - Available: {available}/{copies} copies"
+                )
+            else:
+                print(
+                    f"{book_title} is currently issued "
+                    f"({available}/{copies} copies left)."
+                )
+
+    if not found:
+        print("Book not found")
 
 
 def main():
@@ -168,6 +255,10 @@ def main():
             # 4. Availability
             print("5. Borrow book")
             print("6. Return book")
+            print("3. Search books")
+            print("4. Check availability")
+            # 5. Borrow
+            # 6. Return
             # 7. Sort
             # 8. Delete
             print("0. Exit")
@@ -188,6 +279,14 @@ def main():
             elif choice == "6":
                 return_book()
 
+            elif choice == "3":
+                search_books()
+
+            elif choice == "4":
+                check_availability()
+
+            # elif choice == "5":  # Borrow
+            # elif choice == "6":  # Return
             # elif choice == "7":  # Sort
             # elif choice == "8":  # Delete
 
