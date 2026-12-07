@@ -133,7 +133,7 @@ def main():
             print("1. Add book")
             print("2. Display books")
             # 3. Search
-            # 4. Availability
+            print("4. Check availability")
             # 5. Borrow
             # 6. Return
             # 7. Sort
@@ -149,7 +149,8 @@ def main():
                 display_books()
 
             # elif choice == "3":  # Search
-            # elif choice == "4":  # Availability
+            elif choice == "4":
+                check_availability()
             # elif choice == "5":  # Borrow
             # elif choice == "6":  # Return
             # elif choice == "7":  # Sort
