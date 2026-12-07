@@ -1,0 +1,6 @@
+library.log
+*.tmp
+*.log
+__pycache__/
+books.json
+verify_library.py
