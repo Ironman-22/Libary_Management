@@ -366,6 +366,12 @@ try:
             print("\n=== Library Book Management System ===")
             print("1. Add book")
             print("2. Display books")
+            # 3. Search
+            print("4. Check availability")
+            # 5. Borrow
+            # 6. Return
+            # 7. Sort
+            # 8. Delete
             print("3. Search books")
             print("4. Check availability")
             print("5. Borrow book")
@@ -382,6 +388,8 @@ try:
                 display_books()
 
             # elif choice == "3":  # Search
+            elif choice == "4":
+                check_availability()
             # elif choice == "4":  # Availability
             elif choice == "5":
                 borrow_book()
