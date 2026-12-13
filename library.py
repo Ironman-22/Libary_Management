@@ -361,26 +361,20 @@ def check_availability():
 def main():
     """Run the main CLI menu loop for the library management system."""
     load_books()
-
-    try:
+try:
         while True:
             print("\n=== Library Book Management System ===")
             print("1. Add book")
             print("2. Display books")
-            # 3. Search
-            # 4. Availability
-            print("5. Borrow book")
-            print("6. Return book")
             print("3. Search books")
             print("4. Check availability")
-            # 5. Borrow
-            # 6. Return
+            print("5. Borrow book")
+            print("6. Return book")
             print("7. Sort books")
             print("8. Delete book")
             print("0. Exit")
 
             choice = input("Enter your choice: ").strip()
-
             if choice == "1":
                 add_book()
 
@@ -416,7 +410,7 @@ def main():
 
             else:
                 print("Invalid choice. Please try again.")
-    except (EOFError, KeyboardInterrupt):
+except (EOFError, KeyboardInterrupt):
         print("\nExiting...")
         save_books()
 
