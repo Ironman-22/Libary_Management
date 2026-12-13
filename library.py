@@ -1,4 +1,4 @@
-"""Command-line Library Book Management System."""
+"""Library Management System - main version"""
 
 import json
 
